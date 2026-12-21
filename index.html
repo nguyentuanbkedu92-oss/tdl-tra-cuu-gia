@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TDL Tra cứu giá — Thành Đạt LED</title>
+<style>
+:root{--blue:#0b5ed7;--blue2:#084298;--green:#12805c;--red:#c00000;--bg:#f3f6fb;--card:#fff;--line:#dbe3ef;--muted:#667085;--amber:#fff4d6}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:#17233b}
+header{background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;padding:14px 16px;position:sticky;top:0;z-index:30;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+header .wrap{max-width:1180px;margin:auto;display:flex;gap:12px;align-items:center;justify-content:space-between}
+h1{font-size:19px;margin:0}.sub{font-size:12px;opacity:.88;margin-top:2px}
+button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:10px 14px;font-weight:700}
+.btn{background:var(--blue);color:#fff}.btn.green{background:var(--green)}.btn.light{background:#eaf1fd;color:var(--blue2)}.btn.ghost{background:#fff;color:var(--blue2);border:1px solid var(--line)}.btn.danger{background:#fdecec;color:var(--red)}
+button:disabled{opacity:.55;cursor:wait}
+main{max-width:1180px;margin:auto;padding:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(16,24,40,.05)}
+.hidden{display:none!important}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}label:first-child{margin-top:0}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:#fff}
+textarea{min-height:150px}small,.hint{color:var(--muted);font-size:12.5px;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:760px){.grid2,.grid3,.grid4{grid-template-columns:1fr}header .sub{display:none}}
+.tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 10px}.tabs button{white-space:nowrap;background:#fff;border:1px solid var(--line);color:#344054}.tabs button.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.searchbar{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}@media(max-width:760px){.searchbar{grid-template-columns:1fr}}
+#q{font-size:17px;padding:14px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.pill{background:#eef4ff;color:var(--blue2);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:700}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+@media(max-width:420px){.results{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 4px rgba(16,24,40,.06)}
+.card-top{display:flex;gap:12px;padding:12px}.thumb{width:104px;height:104px;min-width:104px;border-radius:10px;background:#eef2f7 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#98a2b3;font-size:12px;text-align:center}
+.cat{font-size:11px;font-weight:800;color:var(--blue2);background:#eaf1fd;display:inline-block;padding:3px 7px;border-radius:5px}
+.name{font-weight:800;line-height:1.35;margin:6px 0 3px}.meta{font-size:13px;color:var(--muted);line-height:1.5}
+.prices{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.price{background:#e9f7f1;color:var(--green);font-size:12.5px;font-weight:800;padding:5px 8px;border-radius:7px}.price small{color:inherit;opacity:.75;font-weight:600}.price.floor{background:#fdeaea;color:var(--red)}
+.actions{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.actions button{border-radius:0;background:#fff;color:var(--blue);padding:12px 5px;font-size:13px}.actions .zalo{background:#0068ff;color:#fff}.actions .edit{grid-column:1/-1;color:#475467;background:#f8fafc}
+.notice{border-radius:10px;padding:11px 13px;margin:12px 0;font-size:14px;line-height:1.5}.notice.ok{background:#e6f4ea;color:#137333}.notice.err{background:#fce8e6;color:#b3261e}.notice.warn{background:var(--amber);color:#7a5200}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:middle}th{background:#f8fafc}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}.table-wrap input{min-width:82px;padding:8px}.table-wrap input.gname{min-width:150px}
+.example{background:#f8fafc;border:1px dashed #b8c6dd;border-radius:10px;padding:12px;line-height:1.7}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#137333;color:#fff;padding:11px 18px;border-radius:10px;font-weight:700;z-index:99;opacity:0;pointer-events:none;transition:.2s;max-width:92%;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast.err{background:#b3261e}
+.loginbox{max-width:520px;margin:28px auto}
+.kicker{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+h2{margin:4px 0 8px;font-size:21px}h3{margin:18px 0 8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row .narrow{flex:0 0 auto}
+code{background:#eef2f7;padding:2px 5px;border-radius:5px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>🔍 TDL Tra cứu giá</h1><div class="sub">Tìm sản phẩm → xem ảnh, thông số, giá → Copy sang Zalo</div></div>
+  <div class="row narrow" style="flex-wrap:nowrap">
+    <button class="ghost" id="btnRefresh" title="Tải lại dữ liệu mới nhất từ Sheet">↻ Làm mới</button>
+    <button class="ghost" id="btnLogout">Khóa</button>
+  </div>
+</div></header>
+
+<main>
+  <!-- ĐĂNG NHẬP / TẠO PIN LẦN ĐẦU -->
+  <section id="loginPanel" class="panel loginbox hidden">
+    <div class="kicker">Thành Đạt LED</div>
+    <h2 id="loginTitle">Nhập PIN để tra cứu giá</h2>
+    <p class="hint" id="loginHint">PIN quản trị xem được giá sàn, sửa cấu hình và thêm sản phẩm. PIN nhân viên không xem giá sàn và không sửa được gì.</p>
+    <div id="apiUrlBox">
+      <label>Địa chỉ API (link Apps Script kết thúc bằng /exec)</label>
+      <input id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec">
+      <small>Chỉ nhập một lần trên máy này. Link giao diện không chứa dữ liệu giá.</small>
+    </div>
+    <div id="setupBox" class="hidden">
+      <div class="notice warn"><b>Lần đầu sử dụng:</b> Tuấn tự tạo PIN quản trị tại đây. Đừng gửi PIN cho ai. PIN nhân viên có thể để trống.</div>
+      <label>PIN quản trị của Tuấn *</label>
+      <input id="setupAdminPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Ít nhất 4 số/ký tự">
+      <label>PIN nhân viên (không bắt buộc)</label>
+      <input id="setupStaffPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Nhân viên dùng PIN này để tra giá">
+    </div>
+    <div id="loginBox">
+      <label>PIN</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Nhập PIN quản trị hoặc nhân viên">
+    </div>
+    <div id="loginNotice"></div>
+    <button class="btn" id="btnLogin" style="width:100%;margin-top:14px">Mở tra cứu giá</button>
+    <button class="btn light" id="btnDemo" style="width:100%;margin-top:8px">Xem thử giao diện (dữ liệu mẫu)</button>
+  </section>
+
+  <!-- ỨNG DỤNG -->
+  <section id="appPanel" class="hidden">
+    <nav class="tabs" id="tabs">
+      <button data-tab="search" class="active">🔍 Tìm &amp; báo giá</button>
+      <button data-tab="add" class="admin-only">➕ Thêm sản phẩm</button>
+      <button data-tab="config" class="admin-only">⚙️ Cấu hình giá</button>
+      <button data-tab="category" class="admin-only">🗂️ Danh mục</button>
+      <button data-tab="security" class="admin-only">🔐 PIN &amp; bảo mật</button>
+    </nav>
+    <div id="appNotice"></div>
+
+    <div id="tab-search">
+      <div class="panel">
+        <div class="searchbar">
+          <input id="q" placeholder="Gõ mã, tên, cấu hình… ví dụ: pha 200w, DONE 50w, UFO" autocomplete="off">
+          <select id="filterCat"><option value="">Tất cả danh mục</option></select>
+          <select id="filterGroup"><option value="">Tất cả nhóm giá</option></select>
+        </div>
+        <div class="stats">
+          <span class="pill" id="statCount">0 sản phẩm</span>
+          <span class="pill" id="statUpdated">Chưa tải dữ liệu</span>
+          <span class="pill" id="statRole"></span>
+        </div>
+        <p class="hint">Mẹo: gõ <code>50w</code> để tìm đúng công suất 50W. Có thể gõ nhiều từ như <code>pha module 200w</code>, không cần dấu. Dữ liệu đã tải về máy nên tìm rất nhanh kể cả khi có hàng chục nghìn sản phẩm.</p>
+      </div>
+      <div class="results" id="results"></div>
+      <div style="text-align:center;margin:16px"><button class="btn light hidden" id="btnMore">Hiện thêm kết quả</button></div>
+    </div>
+
+    <div id="tab-add" class="hidden">
+      <div class="panel">
+        <div class="kicker">Thêm từng sản phẩm</div><h2>Nhập sản phẩm mới</h2>
+        <p class="hint">Chỉ cần danh mục, mã, tên, giá nhập và nhóm giá. Hệ tự tính giá sàn/web/lẻ/SL và ghi vào đúng tab trong Sheet bản sao.</p>
+        <form id="productForm">
+          <input type="hidden" id="pRow"><input type="hidden" id="pTabOld">
+          <div class="grid3">
+            <div><label>Danh mục *</label><select id="pTab"></select></div>
+            <div><label>Mã SP *</label><input id="pCode" required placeholder="VD: TDLF-MKH200"></div>
+            <div><label>Nhóm giá *</label><select id="pGroup"></select></div>
+          </div>
+          <label>Tên sản phẩm / thông số *</label>
+          <input id="pName" required placeholder="VD: Đèn pha LED module 200W chip Philips nguồn DONE">
+          <div class="grid4">
+            <div><label>Công suất (W)</label><input id="pWatt" type="number" min="0" step="any" placeholder="200"></div>
+            <div><label>Cấu hình chip/nguồn</label><input id="pConfig" placeholder="Chip Philips - Driver DONE"></div>
+            <div><label>Giá nhập (đ) *</label><input id="pCost" inputmode="numeric" required placeholder="1.000.000"></div>
+            <div><label>Trạng thái</label><select id="pHidden"><option value="">Đang bán (hiện)</option><option value="1">Ẩn khỏi tra cứu</option></select></div>
+          </div>
+          <div class="grid2">
+            <div><label>Link ảnh hiển thị</label><input id="pImage" placeholder="https://… (ảnh nhỏ trên thẻ)"></div>
+            <div><label>Link ảnh gốc gửi Zalo</label><input id="pPhoto" placeholder="https://… (ảnh nét để copy)"></div>
+          </div>
+          <div class="example" id="pPreview" style="margin-top:14px">Nhập giá nhập và chọn nhóm để xem trước các mức giá.</div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn green" type="submit" id="btnSaveProduct">💾 Lưu sản phẩm</button>
+            <button class="btn light narrow" type="button" id="btnClearProduct">Nhập sản phẩm khác</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="kicker">Thêm rất nhiều sản phẩm một lần</div><h2>Dán từ Excel / Google Sheets</h2>
+        <p class="hint">Copy các dòng trong Excel rồi dán vào ô dưới. Thứ tự cột: <b>Danh mục | Mã SP | Tên | Công suất | Cấu hình | Giá nhập | Nhóm giá | Link ảnh | Link ảnh gốc</b>. Dòng đầu là tiêu đề thì hệ tự bỏ qua. Mỗi lần tối đa 2.000 dòng.</p>
+        <textarea id="bulkText" placeholder="ĐÈN PHA LED&#9;TDLF-001&#9;Đèn pha 100W&#9;100&#9;Chip Philips - Driver DONE&#9;900000&#9;Tên nhóm giá&#9;https://...&#9;https://..."></textarea>
+        <div class="row" style="margin-top:12px">
+          <button class="btn" id="btnBulk">📥 Nhập tất cả vào Sheet</button>
+          <button class="btn light narrow" id="btnTemplate">Tải mẫu CSV</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-config" class="hidden">
+      <div class="panel">
+        <div class="kicker">Cấu hình trực tiếp</div><h2>Cách hệ tính giá</h2>
+        <p class="hint"><b>Giá vốn thực = Giá nhập × (1 + Chi phí vận hành)</b>. Sau đó mỗi mức giá = Giá vốn thực × (1 + % của nhóm). Ví dụ nhóm ghi 55% nghĩa là cộng 55% trên giá vốn thực. Sửa xong bấm Lưu, toàn bộ sản phẩm tự tính lại.</p>
+        <div class="grid4">
+          <div><label>Chi phí vận hành (%)</label><input id="cfgOpex" type="number" step="0.1" min="0"><small>Điện, kho, nhân công, hao hụt… cộng vào giá nhập.</small></div>
+          <div><label>Làm tròn giá (đ)</label><select id="cfgRounding"><option value="1000">1.000đ</option><option value="5000">5.000đ</option><option value="10000">10.000đ</option><option value="50000">50.000đ</option></select><small>Giá nhỏ tự làm tròn mịn hơn.</small></div>
+          <div><label>Hotline/Zalo</label><input id="cfgHotline"></div>
+          <div><label>Báo giá hiệu lực (ngày)</label><input id="cfgQuoteDays" type="number" min="1"></div>
+        </div>
+        <h3>Nhóm giá</h3>
+        <p class="hint">Mỗi sản phẩm thuộc một nhóm. Nhóm nào lãi cao thì đặt % cao. Không xoá được nhóm đang có sản phẩm dùng.</p>
+        <div class="table-wrap"><table id="groupTable">
+          <thead><tr><th>Tên nhóm</th><th>Sàn %</th><th>Web %</th><th>Lẻ %</th><th>SL 5–9 %</th><th>SL 10–19 %</th><th>SL 20–49 %</th><th>SL 50+ %</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn light narrow" id="btnAddGroup">➕ Thêm nhóm giá</button>
+          <span class="hint">Ví dụ tính thử với giá nhập 1.000.000đ sẽ hiện dưới mỗi nhóm khi sửa %.</span>
+        </div>
+        <div class="example" id="cfgExample" style="margin-top:12px"></div>
+        <button class="btn green" id="btnSaveConfig" style="width:100%;margin-top:14px">💾 Lưu cấu hình &amp; tính lại toàn bộ giá</button>
+      </div>
+    </div>
+
+    <div id="tab-category" class="hidden">
+      <div class="panel">
+        <div class="kicker">Danh mục sản phẩm</div><h2>Thêm loại sản phẩm mới</h2>
+        <p class="hint">Mỗi danh mục là một tab trong Sheet. Thêm danh mục tại đây, hệ tự tạo tab đúng mẫu. Sau này thêm bao nhiêu loại cũng được, giao diện tìm chung tất cả.</p>
+        <div id="catList" class="stats"></div>
+        <label>Tên danh mục mới</label>
+        <div class="row"><input id="newCat" placeholder="VD: ĐÈN PANEL, LED DÂY, PIN LIFEPO4"><button class="btn narrow" id="btnAddCat">➕ Thêm danh mục</button></div>
+      </div>
+    </div>
+
+    <div id="tab-security" class="hidden">
+      <div class="panel">
+        <div class="kicker">Bảo mật</div><h2>Đổi PIN</h2>
+        <p class="hint">PIN quản trị: xem giá sàn, sửa cấu hình, thêm/sửa sản phẩm. PIN nhân viên: chỉ tra giá web/lẻ/SL và copy Zalo. Để trống ô nào là giữ nguyên PIN đó; muốn bỏ PIN nhân viên thì nhập dấu <code>-</code>.</p>
+        <div class="grid2">
+          <div><label>PIN quản trị mới</label><input id="newAdminPin" type="password" inputmode="numeric" autocomplete="new-password"></div>
+          <div><label>PIN nhân viên mới</label><input id="newStaffPin" type="password" inputmode="numeric" autocomplete="new-password"></div>
+        </div>
+        <button class="btn" id="btnChangePin" style="margin-top:14px">Đổi PIN</button>
+        <div class="notice warn">Không đưa link Sheet bản sao cho nhân viên. Nhân viên chỉ dùng giao diện này với PIN nhân viên.</div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+const BAKED_API_URL = '__API_URL__';
+const $ = id => document.getElementById(id);
+const state = {apiUrl:'', token:localStorage.getItem('tdl_price_token')||'', role:'', products:[], categories:[], groups:[], opex:0, settings:{}, shown:60, demo:false};
+const PRICE_LABELS = {san:'Sàn',web:'Web',le:'Lẻ',sl59:'SL 5–9',sl1019:'SL 10–19',sl2049:'SL 20–49',sl50:'SL 50+'};
+
+function toast(msg, err){ const t=$('toast'); t.textContent=msg; t.className=err?'err':''; t.style.opacity='1'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.opacity='0',2800); }
+function notice(el,msg,type){ el.innerHTML = msg ? `<div class="notice ${type||'ok'}">${esc(msg)}</div>` : ''; }
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function money(n){ return n ? Number(n).toLocaleString('vi-VN')+'đ' : 'Liên hệ'; }
+function parseMoney(s){ return Number(String(s||'').replace(/[^\d]/g,''))||0; }
+function noAccent(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase(); }
+
+async function api(action, payload={}){
+  if(state.demo) throw new Error('Đang ở chế độ xem thử, chưa nối dữ liệu thật.');
+  if(!state.apiUrl) throw new Error('Chưa nhập địa chỉ API.');
+  const res = await fetch(state.apiUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,token:state.token,...payload})});
+  const data = await res.json();
+  if(!data.ok) throw new Error(data.error||'API trả lỗi.');
+  return data.result;
+}
+
+async function init(){
+  state.apiUrl = (BAKED_API_URL && !BAKED_API_URL.includes('__API')) ? BAKED_API_URL : (localStorage.getItem('tdl_price_api')||'');
+  $('apiUrl').value = state.apiUrl;
+  if(state.apiUrl) $('apiUrlBox').classList.add('hidden');
+  $('loginPanel').classList.remove('hidden');
+  if(state.apiUrl){
+    try{
+      const st = await api('status');
+      if(st.needsSetup){ $('setupBox').classList.remove('hidden'); $('loginBox').classList.add('hidden'); $('loginTitle').textContent='Tạo PIN lần đầu'; }
+      else if(state.token){ await loadData(); }
+    }catch(e){ notice($('loginNotice'),e.message,'err'); }
+  }
+}
+$('btnLogin').onclick = async () => {
+  const btn=$('btnLogin'); btn.disabled=true;
+  try{
+    state.apiUrl = $('apiUrl').value.trim() || state.apiUrl;
+    if(!/\/exec$/.test(state.apiUrl)) throw new Error('Địa chỉ API phải là link Apps Script kết thúc bằng /exec.');
+    localStorage.setItem('tdl_price_api',state.apiUrl);
+    let r;
+    if(!$('setupBox').classList.contains('hidden')){
+      r = await api('setupPin',{adminPin:$('setupAdminPin').value,staffPin:$('setupStaffPin').value});
+    }else{
+      r = await api('login',{pin:$('pin').value});
+    }
+    state.token=r.token; state.role=r.role; localStorage.setItem('tdl_price_token',r.token);
+    await loadData();
+  }catch(e){ notice($('loginNotice'),e.message,'err'); }
+  btn.disabled=false;
+};
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnLogin').click();});
+$('btnLogout').onclick=()=>{ localStorage.removeItem('tdl_price_token'); location.reload(); };
+$('btnRefresh').onclick=async()=>{ if(state.demo){toast('Đang xem dữ liệu mẫu');return;} try{await loadData();toast('Đã tải giá mới nhất');}catch(e){toast(e.message,true);} };
+
+async function loadData(){
+  const data = await api('bootstrap');
+  applyData(data);
+  $('loginPanel').classList.add('hidden'); $('appPanel').classList.remove('hidden');
+}
+function applyData(data){
+  state.role=data.role; state.products=data.products||[]; state.categories=data.categories||[];
+  state.groups=data.groups||[]; state.opex=data.opex||0; state.settings=data.settings||{};
+  state.products.forEach(p=>p._search=noAccent([p.code,p.name,p.config,p.tab,p.group,p.watt?p.watt+'w':''].join(' ')));
+  document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',state.role!=='admin'));
+  $('statRole').textContent = state.role==='admin' ? '👑 Quản trị' : '👤 Nhân viên';
+  $('statUpdated').textContent = 'Cập nhật: '+new Date(data.updatedAt).toLocaleString('vi-VN');
+  fillSelect($('filterCat'),state.categories,'Tất cả danh mục');
+  fillSelect($('filterGroup'),state.groups.map(g=>g.name),'Tất cả nhóm giá');
+  fillSelect($('pTab'),state.categories);
+  fillSelect($('pGroup'),state.groups.map(g=>g.name));
+  $('catList').innerHTML=state.categories.map(c=>`<span class="pill">${esc(c)} · ${state.products.filter(p=>p.tab===c).length} SP</span>`).join('');
+  renderConfig(); renderResults(true); updateProductPreview();
+}
+function fillSelect(sel,items,allLabel){
+  const old=sel.value;
+  sel.innerHTML=(allLabel?`<option value="">${esc(allLabel)}</option>`:'')+items.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  if(items.includes(old)) sel.value=old;
+}
+
+/* ---------- Tìm kiếm ---------- */
+function searchProducts(){
+  const q=noAccent($('q').value.trim());
+  const cat=$('filterCat').value, group=$('filterGroup').value;
+  const tokens=q.split(/\s+/).filter(Boolean);
+  const wattTokens=tokens.filter(t=>/^\d+w$/.test(t)).map(t=>Number(t.slice(0,-1)));
+  const wordTokens=tokens.filter(t=>!/^\d+w$/.test(t));
+  let list=state.products.filter(p=>{
+    if(cat&&p.tab!==cat)return false;
+    if(group&&p.group!==group)return false;
+    if(wattTokens.length&&!wattTokens.includes(Number(p.watt)))return false;
+    return wordTokens.every(t=>p._search.includes(t));
+  });
+  if(q) list.sort((a,b)=>{
+    const score=p=>(noAccent(p.code)===q?100:0)+(noAccent(p.code).startsWith(q)?50:0)+(noAccent(p.name).includes(q)?20:0);
+    return score(b)-score(a);
+  });
+  return list;
+}
+function renderResults(reset){
+  if(reset) state.shown=60;
+  const list=searchProducts();
+  $('statCount').textContent=`${list.length.toLocaleString('vi-VN')} / ${state.products.length.toLocaleString('vi-VN')} sản phẩm`;
+  $('results').innerHTML=list.slice(0,state.shown).map((p,i)=>cardHtml(p,state.products.indexOf(p))).join('')
+    || '<div class="panel">Không tìm thấy sản phẩm. Thử gõ ngắn hơn, ví dụ mã SP hoặc “200w”.</div>';
+  $('btnMore').classList.toggle('hidden',list.length<=state.shown);
+  $('btnMore').textContent=`Hiện thêm (còn ${(list.length-state.shown).toLocaleString('vi-VN')} sản phẩm)`;
+}
+function cardHtml(p,idx){
+  const img=p.image||p.photo;
+  const prices=Object.keys(PRICE_LABELS).filter(k=>p.prices&&p.prices[k])
+    .map(k=>`<span class="price ${k==='san'?'floor':''}"><small>${PRICE_LABELS[k]}</small> ${money(p.prices[k])}</span>`).join('');
+  return `<article class="card">
+    <div class="card-top">
+      <div class="thumb" ${img?`style="background-image:url('${esc(img)}')"` : ''}>${img?'':'Chưa có ảnh'}</div>
+      <div style="min-width:0">
+        <span class="cat">${esc(p.tab)}${p.hidden?' · ĐANG ẨN':''}</span>
+        <div class="name">${esc(p.name)}</div>
+        <div class="meta">Mã: <b>${esc(p.code)}</b>${p.watt?` · ${esc(p.watt)}W`:''}<br>${esc(p.config||'')}${state.role==='admin'&&p.cost?`<br>Giá nhập: ${money(p.cost)} · Nhóm: ${esc(p.group)}`:''}</div>
+        <div class="prices">${prices||'<span class="price">Liên hệ báo giá</span>'}</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="zalo" onclick="copyZalo(${idx},this)">📋 Copy Zalo (chữ + ảnh)</button>
+      <button onclick="copyText(${idx},this)">Chỉ chữ</button>
+      <button onclick="copyImage(${idx},this)">Chỉ ảnh</button>
+      ${state.role==='admin'?`<button class="edit" onclick="editProduct(${idx})">✏️ Sửa sản phẩm này</button>`:''}
+    </div>
+  </article>`;
+}
+['q','filterCat','filterGroup'].forEach(id=>$(id).addEventListener('input',()=>renderResults(true)));
+$('btnMore').onclick=()=>{state.shown+=60;renderResults(false);};
+
+/* ---------- Copy Zalo ---------- */
+function zaloText(p){
+  const lines=[`🔥 ${p.name}`,`Mã: ${p.code}${p.watt?` | ${p.watt}W`:''}`];
+  if(p.config)lines.push(`Cấu hình: ${p.config}`);
+  if(p.prices.le)lines.push(`Giá lẻ: ${money(p.prices.le)}`);
+  const sl=['sl59','sl1019','sl2049','sl50'].filter(k=>p.prices[k]).map(k=>`${PRICE_LABELS[k]}: ${money(p.prices[k])}`);
+  if(sl.length)lines.push(sl.join(' | '));
+  lines.push(`☎️ Hotline/Zalo: ${state.settings.hotline||'0986474671'} — Thành Đạt LED`);
+  return lines.join('\n');
+}
+async function writeClipboardText(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(text);
+  const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();
+  document.execCommand('copy');ta.remove();
+}
+function normalizeImageUrl(url){
+  const m=String(url||'').match(/drive\.google\.com\/.*?\/d\/([\w-]+)/)||String(url||'').match(/drive\.google\.com\/.*?[?&]id=([\w-]+)/);
+  if(m)return 'https://lh3.googleusercontent.com/d/'+m[1]+'=w1600';
+  if(/googleusercontent\.com/.test(url))return url.replace(/=w\d+-h\d+[^?]*/,'=w1600');
+  return url;
+}
+async function imagePngBlob(p){
+  const link=p.photo||p.image;
+  if(!link)throw new Error('Sản phẩm chưa có link ảnh.');
+  const direct=async u=>{const r=await fetch(u,{mode:'cors'});if(!r.ok)throw new Error('HTTP '+r.status);return r.blob();};
+  let blob;
+  try{ blob=await direct(normalizeImageUrl(link)); }
+  catch(e1){
+    try{ blob=await direct('https://wsrv.nl/?url='+encodeURIComponent(normalizeImageUrl(link))+'&output=png&w=1600'); }
+    catch(e2){
+      const r=await api('image',{url:link});
+      blob=await (await fetch(`data:${r.mime};base64,${r.data}`)).blob();
+    }
+  }
+  if(blob.type==='image/png')return blob;
+  const bmp=await createImageBitmap(blob);
+  const scale=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*scale);c.height=Math.round(bmp.height*scale);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('Không đổi được ảnh')),'image/png'));
+}
+window.copyZalo=async(idx,btn)=>{
+  const p=state.products[idx];btn.disabled=true;
+  try{
+    if(!(navigator.clipboard&&window.ClipboardItem))throw new Error('Trình duyệt không hỗ trợ copy ảnh');
+    await navigator.clipboard.write([new ClipboardItem({
+      'text/plain':Promise.resolve(new Blob([zaloText(p)],{type:'text/plain'})),
+      'image/png':imagePngBlob(p)
+    })]);
+    toast('✅ Đã copy chữ + ảnh. Dán vào Zalo!');
+  }catch(e){
+    try{await writeClipboardText(zaloText(p));toast('Đã copy chữ. Ảnh chưa lấy được: '+e.message,true);}
+    catch(e2){toast('Không copy được: '+e2.message,true);}
+  }
+  btn.disabled=false;
+};
+window.copyText=async idx=>{try{await writeClipboardText(zaloText(state.products[idx]));toast('✅ Đã copy chữ');}catch(e){toast(e.message,true);}};
+window.copyImage=async(idx,btn)=>{
+  const p=state.products[idx];btn.disabled=true;
+  try{
+    await navigator.clipboard.write([new ClipboardItem({'image/png':imagePngBlob(p)})]);
+    toast('✅ Đã copy ảnh');
+  }catch(e){
+    try{await writeClipboardText(p.photo||p.image);toast('Đã copy link ảnh, dán vào Zalo nhé');}
+    catch(e2){toast('Không lấy được ảnh: '+e.message,true);}
+  }
+  btn.disabled=false;
+};
+
+/* ---------- Tabs ---------- */
+$('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('[data-tab]');if(!b)return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('active',x===b));
+  ['search','add','config','category','security'].forEach(t=>$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab));
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+function openTab(name){document.querySelector(`#tabs [data-tab="${name}"]`).click();}
+
+/* ---------- Sản phẩm ---------- */
+function calcPreview(cost,group){
+  const von=cost*(1+Number(state.opex||0));const san=von*(1+group.san);
+  const round=v=>{const step=Number(state.settings.rounding||10000);const s=v<100000?Math.min(step,1000):v<500000?Math.min(step,5000):step;return Math.round(v/s)*s;};
+  return {san:round(san),web:round(von*(1+group.web)),le:round(von*(1+group.le)),sl59:round(Math.max(von*(1+group.sl59),san)),sl1019:round(Math.max(von*(1+group.sl1019),san)),sl2049:round(Math.max(von*(1+group.sl2049),san)),sl50:round(Math.max(von*(1+group.sl50),san))};
+}
+function updateProductPreview(){
+  const cost=parseMoney($('pCost').value);const g=state.groups.find(x=>x.name===$('pGroup').value);
+  if(!cost||!g||g.san===undefined){$('pPreview').textContent='Nhập giá nhập và chọn nhóm để xem trước các mức giá.';return;}
+  const p=calcPreview(cost,g);
+  $('pPreview').innerHTML='<b>Giá sẽ bán:</b> '+Object.keys(PRICE_LABELS).map(k=>`${PRICE_LABELS[k]} <b>${money(p[k])}</b>`).join(' · ');
+}
+['pCost','pGroup'].forEach(id=>$(id).addEventListener('input',updateProductPreview));
+$('pCost').addEventListener('input',e=>{const n=parseMoney(e.target.value);e.target.value=n?n.toLocaleString('vi-VN'):'';updateProductPreview();});
+window.editProduct=idx=>{
+  const p=state.products[idx];
+  $('pRow').value=p.row;$('pTabOld').value=p.tab;$('pTab').value=p.tab;$('pCode').value=p.code;
+  $('pName').value=p.name;$('pWatt').value=p.watt||'';$('pConfig').value=p.config||'';
+  $('pCost').value=p.cost?p.cost.toLocaleString('vi-VN'):'';$('pGroup').value=p.group;
+  $('pImage').value=p.image||'';$('pPhoto').value=p.photo||'';$('pHidden').value=p.hidden?'1':'';
+  updateProductPreview();openTab('add');toast('Đang sửa: '+p.code);
+};
+$('btnClearProduct').onclick=()=>{$('productForm').reset();$('pRow').value='';updateProductPreview();};
+$('productForm').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=$('btnSaveProduct');btn.disabled=true;
+  try{
+    if($('pRow').value&&$('pTabOld').value&&$('pTabOld').value!==$('pTab').value)
+      throw new Error('Không chuyển danh mục khi sửa. Hãy ẩn sản phẩm cũ rồi thêm mới ở danh mục đúng.');
+    const r=await api('saveProduct',{product:{
+      tab:$('pTab').value,row:Number($('pRow').value||0),code:$('pCode').value,name:$('pName').value,
+      watt:$('pWatt').value,config:$('pConfig').value,cost:parseMoney($('pCost').value),group:$('pGroup').value,
+      image:$('pImage').value,photo:$('pPhoto').value,hidden:$('pHidden').value==='1'
+    }});
+    toast('✅ Đã lưu '+r.code);await loadData();openTab('search');$('q').value=r.code;renderResults(true);
+  }catch(err){toast(err.message,true);}
+  btn.disabled=false;
+});
+$('btnBulk').onclick=async()=>{
+  const lines=$('bulkText').value.split(/\r?\n/).filter(x=>x.trim());
+  if(!lines.length)return toast('Chưa dán dữ liệu.',true);
+  const rows=[];
+  lines.forEach((line,i)=>{
+    const c=line.includes('\t')?line.split('\t'):line.split(',');
+    if(i===0&&/danh mục|ma sp|mã sp/i.test(noAccent(line)))return;
+    rows.push({tab:(c[0]||'').trim(),code:(c[1]||'').trim(),name:(c[2]||'').trim(),watt:(c[3]||'').trim(),
+      config:(c[4]||'').trim(),cost:parseMoney(c[5]),group:(c[6]||'').trim(),image:(c[7]||'').trim(),photo:(c[8]||'').trim()});
+  });
+  if(!confirm(`Nhập ${rows.length} sản phẩm vào Sheet bản sao?`))return;
+  const btn=$('btnBulk');btn.disabled=true;
+  try{const r=await api('importProducts',{rows});toast(`✅ Đã nhập ${r.imported} sản phẩm`);$('bulkText').value='';await loadData();}
+  catch(e){toast(e.message,true);}
+  btn.disabled=false;
+};
+$('btnTemplate').onclick=()=>{
+  const csv='Danh mục,Mã SP,Tên sản phẩm,Công suất,Cấu hình,Giá nhập,Nhóm giá,Link ảnh,Link ảnh gốc\nĐÈN PHA LED,TDLF-001,Đèn pha LED 100W,100,Chip Philips - Driver DONE,900000,'+(state.groups[0]?.name||'Tên nhóm')+',https://,https://\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='mau-nhap-san-pham-tdl.csv';a.click();
+};
+
+/* ---------- Cấu hình ---------- */
+function pct(v){return Math.round(Number(v||0)*1000)/10;}
+function renderConfig(){
+  if(state.role!=='admin')return;
+  $('cfgOpex').value=pct(state.opex);$('cfgRounding').value=String(state.settings.rounding||10000);
+  $('cfgHotline').value=state.settings.hotline||'';$('cfgQuoteDays').value=state.settings.quoteDays||15;
+  $('groupTable').querySelector('tbody').innerHTML=state.groups.map(g=>groupRowHtml(g)).join('');
+  updateConfigExample();
+}
+function groupRowHtml(g){
+  const inp=(k,v)=>`<td><input type="number" step="0.1" data-k="${k}" value="${pct(v)}"></td>`;
+  return `<tr data-original="${esc(g.name)}"><td><input class="gname" data-k="name" value="${esc(g.name)}"></td>
+  ${inp('san',g.san)}${inp('web',g.web)}${inp('le',g.le)}${inp('sl59',g.sl59)}${inp('sl1019',g.sl1019)}${inp('sl2049',g.sl2049)}${inp('sl50',g.sl50)}
+  <td><button class="btn danger" onclick="this.closest('tr').remove();updateConfigExample()">Xoá</button></td></tr>`;
+}
+$('btnAddGroup').onclick=()=>{
+  const tr=document.createElement('tbody');tr.innerHTML=groupRowHtml({name:'Nhóm mới',san:.1,web:.7,le:.5,sl59:.4,sl1019:.32,sl2049:.25,sl50:.18});
+  $('groupTable').querySelector('tbody').appendChild(tr.firstElementChild);updateConfigExample();
+};
+function readConfigFromUi(){
+  const groups=[...$('groupTable').querySelectorAll('tbody tr')].map(tr=>{
+    const g={originalName:tr.dataset.original||''};
+    tr.querySelectorAll('input').forEach(inp=>{g[inp.dataset.k]=inp.dataset.k==='name'?inp.value.trim():Number(inp.value||0)/100;});
+    return g;
+  });
+  return {opex:Number($('cfgOpex').value||0)/100,groups,settings:{
+    rounding:Number($('cfgRounding').value),hotline:$('cfgHotline').value.trim(),quoteDays:Number($('cfgQuoteDays').value||15),defaultPrice:'le'}};
+}
+window.updateConfigExample=()=>{
+  try{
+    const cfg=readConfigFromUi();const oldOpex=state.opex;state.opex=cfg.opex;
+    $('cfgExample').innerHTML='<b>Ví dụ giá nhập 1.000.000đ:</b><br>'+cfg.groups.slice(0,5).map(g=>{
+      const p=calcPreview(1000000,g);return `${esc(g.name)}: Sàn <b>${money(p.san)}</b> · Lẻ <b>${money(p.le)}</b> · SL50+ <b>${money(p.sl50)}</b>`;
+    }).join('<br>')+(cfg.groups.length>5?'<br>…':'');
+    state.opex=oldOpex;
+  }catch(e){}
+};
+$('tab-config').addEventListener('input',updateConfigExample);
+$('btnSaveConfig').onclick=async()=>{
+  if(!confirm('Lưu cấu hình và tính lại giá toàn bộ sản phẩm trong Sheet bản sao?'))return;
+  const btn=$('btnSaveConfig');btn.disabled=true;
+  try{const data=await api('saveConfig',{config:readConfigFromUi()});applyData(data);toast('✅ Đã lưu cấu hình, giá đã tính lại');}
+  catch(e){toast(e.message,true);}
+  btn.disabled=false;
+};
+
+/* ---------- Danh mục & PIN ---------- */
+$('btnAddCat').onclick=async()=>{
+  try{await api('addCategory',{name:$('newCat').value});$('newCat').value='';await loadData();openTab('category');toast('✅ Đã thêm danh mục');}
+  catch(e){toast(e.message,true);}
+};
+$('btnChangePin').onclick=async()=>{
+  const body={};
+  if($('newAdminPin').value)body.adminPin=$('newAdminPin').value;
+  if($('newStaffPin').value)body.staffPin=$('newStaffPin').value==='-'?'':$('newStaffPin').value;
+  if(!Object.keys(body).length)return toast('Chưa nhập PIN mới.',true);
+  try{await api('changePin',body);$('newAdminPin').value='';$('newStaffPin').value='';toast('✅ Đã đổi PIN');}
+  catch(e){toast(e.message,true);}
+};
+
+/* ---------- Dữ liệu mẫu để xem giao diện ---------- */
+$('btnDemo').onclick=()=>{
+  state.demo=true;
+  const groups=[{name:'Mặc định',san:.1,web:.78,le:.55,sl59:.44,sl1019:.36,sl2049:.29,sl50:.21}];
+  const mk=(tab,code,name,watt,config,cost)=>({tab,row:5,code,name,watt,config,cost,group:'Mặc định',image:'',photo:'',hidden:false,prices:calcPreview(cost,groups[0])});
+  state.opex=.12;state.settings={rounding:10000,hotline:'0986474671',quoteDays:15};
+  applyData({role:'admin',updatedAt:new Date().toISOString(),categories:['ĐÈN PHA LED','ĐÈN XƯỞNG','NGUỒN'],groups,opex:.12,settings:state.settings,
+    products:[mk('ĐÈN PHA LED','TDLF-MKH200','Đèn pha LED module 200W sân thể thao',200,'Chip Philips - Driver DONE',1450000),
+              mk('ĐÈN XƯỞNG','TDL-UFO150','Đèn nhà xưởng UFO Highbay 150W',150,'Chip Bridgelux - Driver DONE',980000),
+              mk('NGUỒN','DONE-50W','Nguồn LED DONE 50W chỉnh dòng',50,'Driver DONE bảo hành 3 năm',260000)]});
+  $('loginPanel').classList.add('hidden');$('appPanel').classList.remove('hidden');
+  notice($('appNotice'),'Đang xem dữ liệu mẫu. Nối API Apps Script và nhập PIN để dùng dữ liệu thật.','warn');
+};
+init();
+</script>
+</body>
+</html>
